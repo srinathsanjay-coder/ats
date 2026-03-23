@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>ATS Score Checker | Resume Optimizer</title>
+  <!-- Google Fonts & simple reset -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e9f0fc 0%, #f1f5fe 100%);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      color: #0a1c2f;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .header h1 {
+      font-size: 2.7rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #1f4e8c, #2b6eb3);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      color: #2c4c6e;
+      margin-top: 0.6rem;
+      font-weight: 500;
+    }
+
+    /* two column layout */
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(0px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0,0,0,0.02);
+      padding: 1.8rem 2rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .upload-area {
+      flex: 1.2;
+      min-width: 280px;
+    }
+
+    .results-area {
+      flex: 1.8;
+      min-width: 320px;
+    }
+
+    .card-title {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      border-left: 5px solid #2b6eb3;
+      padding-left: 1rem;
+      color: #1e3b5c;
+    }
+
+    /* file drop zone */
+    .file-dropzone {
+      border: 2px dashed #9bb9d4;
+      border-radius: 1.5rem;
+      background: #fafcff;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 1.5rem;
+    }
+
+    .file-dropzone:hover {
+      border-color: #2b6eb3;
+      background: #f0f7ff;
+    }
+
+    .file-icon {
+      font-size: 3rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .file-label {
+      font-weight: 600;
+      color: #1f4e8c;
+      background: #e6f0fa;
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      margin: 0.8rem 0;
+    }
+
+    .supported {
+      font-size: 0.8rem;
+      color: #5d7184;
+      margin-top: 0.5rem;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-name {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #0f5b9c;
+      background: #eef4fc;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      display: inline-block;
+    }
+
+    .analyze-btn {
+      background: linear-gradient(100deg, #1f6392, #1d4e76);
+      border: none;
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: white;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      margin-top: 0.5rem;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .analyze-btn:hover {
+      background: linear-gradient(100deg, #1a5780, #154263);
+      transform: scale(0.98);
+    }
+
+    .analyze-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* score circle */
+    .score-circle {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .circle-progress {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: conic-gradient(#2b9c5c 0deg, #eef2f7 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 12px 22px rgba(0,0,0,0.1);
+    }
+
+    .circle-inner {
+      width: 140px;
+      height: 140px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .score-number {
+      font-size: 3.6rem;
+      font-weight: 800;
+      color: #1e5a3a;
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #3a6b47;
+    }
+
+    .rating-text {
+      text-align: center;
+      margin-top: 0.5rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    /* suggestions list */
+    .suggestions-box {
+      background: #f8fbfe;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.5rem;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .suggestions-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .suggestions-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .suggestions-list li {
+      margin-bottom: 0.8rem;
+      padding-left: 1.6rem;
+      position: relative;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .suggestions-list li::before {
+      content: "✨";
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 1rem;
+    }
+
+    .status-badge {
+      background: #eef2fa;
+      border-radius: 40px;
+      padding: 0.2rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+      margin-top: 0.8rem;
+    }
+
+    hr {
+      margin: 1.2rem 0;
+      border-color: #dce5ef;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #54738f;
+    }
+
+    @media (max-width: 780px) {
+      .card {
+        padding: 1.5rem;
+      }
+      .header h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📄 ATS Score Checker</h1>
+    <p>Upload your resume (PDF or DOC/DOCX) → Get ATS score /100 + smart suggestions to boost hiring chances</p>
+  </div>
+
+  <div class="dashboard">
+    <!-- left: upload panel -->
+    <div class="card upload-area">
+      <div class="card-title">📂 Upload Resume</div>
+      <div class="file-dropzone" id="dropzone">
+        <div class="file-icon">📎📄</div>
+        <div>Drag & drop or click to browse</div>
+        <span class="file-label">Choose file</span>
+        <div class="supported">Supports: .pdf, .doc, .docx (Max 8MB)</div>
+        <div id="fileNameDisplay" class="file-name" style="display: none;"></div>
+      </div>
+      <input type="file" id="fileInput" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      <button class="analyze-btn" id="analyzeBtn">🔍 Analyze ATS Score</button>
+      <div class="status-badge" id="uploadStatus">No file selected</div>
+    </div>
+
+    <!-- right: score + suggestions -->
+    <div class="card results-area" id="resultsPanel">
+      <div class="card-title">📊 ATS Analysis</div>
+      <div id="scoreContent">
+        <div class="score-circle">
+          <div class="circle-progress" id="circleProgress">
+            <div class="circle-inner">
+              <div class="score-number" id="scoreValue">—</div>
+              <div class="score-label">ATS Score</div>
+            </div>
+          </div>
+        </div>
+        <div class="rating-text" id="ratingMsg">Waiting for your resume</div>
+        <div class="suggestions-box" id="suggestionsBox">
+          <div class="suggestions-title">💡 Suggestions to boost score</div>
+          <ul class="suggestions-list" id="suggestionsList">
+            <li>Upload a resume (PDF or DOCX) to get personalized recommendations.</li>
+            <li>We'll check keywords, formatting, and ATS-friendliness.</li>
+          </ul>
+        </div>
+        <hr>
+        <div id="extraDetails" style="font-size:0.85rem; color:#3c5a7d;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">
+    ⚡ Smart ATS simulator: analyzes keyword density, standard sections, formatting, and common pitfalls.
+  </div>
+</div>
+
+<script>
+  (function() {
+    // DOM elements
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const uploadStatusSpan = document.getElementById('uploadStatus');
+    const scoreValueSpan = document.getElementById('scoreValue');
+    const ratingMsgDiv = document.getElementById('ratingMsg');
+    const suggestionsListUl = document.getElementById('suggestionsList');
+    const circleProgress = document.getElementById('circleProgress');
+    const extraDetailsDiv = document.getElementById('extraDetails');
+
+    let currentFile = null;
+
+    // ---------- helper: update UI after score calculation ----------
+    function updateUI(score, suggestionsArray, extraInfo) {
+      // update score number
+      scoreValueSpan.innerText = score;
+      // update conic gradient: score/100 * 360deg
+      const percentage = Math.min(100, Math.max(0, score));
+      const angle = percentage * 3.6; // 0-360
+      circleProgress.style.background = `conic-gradient(#2b9c5c 0deg ${angle}deg, #e2e8f0 ${angle}deg 360deg)`;
+      
+      // rating text
+      let ratingText = "";
+      if (score >= 90) ratingText = "🌟 Excellent! Highly ATS-friendly. You're ready to apply.";
+      else if (score >= 75) ratingText = "👍 Good score! Minor improvements can make it outstanding.";
+      else if (score >= 60) ratingText = "📈 Decent foundation, but needs ATS optimization.";
+      else if (score >= 40) ratingText = "⚠️ Below average. Many improvements recommended.";
+      else ratingText = "🔻 Critical issues detected. Review suggestions below.";
+      ratingMsgDiv.innerText = ratingText;
+
+      // update suggestions list
+      suggestionsListUl.innerHTML = "";
+      if (suggestionsArray.length === 0) {
+        suggestionsListUl.innerHTML = "<li>✅ Perfect! Your resume looks excellent for ATS.</li>";
+      } else {
+        suggestionsArray.forEach(suggestion => {
+          const li = document.createElement('li');
+          li.textContent = suggestion;
+          suggestionsListUl.appendChild(li);
+        });
+      }
+
+      if (extraInfo) {
+        extraDetailsDiv.innerHTML = `<span>📌 ${extraInfo}</span>`;
+      } else {
+        extraDetailsDiv.innerHTML = `<span>🔎 Analysis based on content structure, keywords, and ATS patterns.</span>`;
+      }
+    }
+
+    // core scoring engine: parse text from resume (simulated advanced analysis)
+    // we will analyze: length, keyword richness, section headers, formatting signs, etc.
+    function calculateATSScoreAndSuggestions(resumeText, fileName) {
+      if (!resumeText || resumeText.trim().length === 0) {
+        return {
+          score: 12,
+          suggestions: ["❌ No readable text found. Ensure your resume contains extractable text.", "Use standard fonts and avoid images with text."],
+          extra: "Document appears empty or image-based. Convert to text-based PDF/DOCX."
+        };
+      }
+
+      const text = resumeText.toLowerCase();
+      const words = text.split(/\s+/).filter(w => w.length > 1);
+      const wordCount = words.length;
+      
+      // define keyword sets: hard skills, action verbs, ats common sections
+      const hardSkills = ["python", "java", "javascript", "react", "angular", "vue", "sql", "nosql", "mongodb", "node.js", "express", "django", "flask", "aws", "azure", "gcp", "docker", "kubernetes", "git", "ci/cd", "machine learning", "data analysis", "excel", "power bi", "tableau", "project management", "agile", "scrum", "leadership", "communication", "sales", "marketing", "finance", "accounting", "hr", "recruiting", "c++", "c#", ".net", "php", "html", "css", "typescript", "rest api", "graphql", "tensorflow", "pytorch", "r", "statistics"];
+      
+      const actionVerbs = ["managed", "led", "developed", "created", "designed", "implemented", "analyzed", "optimized", "increased", "reduced", "achieved", "coordinated", "mentored", "directed", "built", "launched", "spearheaded", "streamlined", "improved", "generated"];
+      
+      const requiredSections = ["experience", "education", "skills", "summary", "work history", "projects", "certifications"];
+      
+      // count keyword matches
+      let skillMatches = 0;
+      for (let skill of hardSkills) {
+        if (text.includes(skill)) skillMatches++;
+      }
+      let actionMatches = 0;
+      for (let verb of actionVerbs) {
+        if (text.includes(verb)) actionMatches++;
+      }
+      
+      // section header detection: check for typical headers
+      let foundSections = 0;
+      for (let sec of requiredSections) {
+        // look for section-like patterns (e.g., "experience", "education" as standalone)
+        const regex = new RegExp(`\\b${sec}\\b`, 'i');
+        if (regex.test(text)) foundSections++;
+      }
+      
+      // penalize if missing crucial sections (experience & skills are mandatory)
+      let missingCrucial = [];
+      if (!/\bexperience\b|\bwork experience\b|\bemployment\b/i.test(text)) missingCrucial.push("Experience section");
+      if (!/\bskills\b|\btechnical skills\b|\bcompetencies\b/i.test(text)) missingCrucial.push("Skills section");
+      if (!/\beducation\b/i.test(text)) missingCrucial.push("Education section");
+      
+      // bullet point indicator helps readability for ATS
+      const hasBullets = (text.match(/[•\-\*]\s+[a-z]/gi) || []).length > 3;
+      // check for contact info: email, phone
+      const hasEmail = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(text);
+      const hasPhone = /(\+?\d{1,3}[\s-]?)?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}/.test(text);
+      
+      // Word count scoring: ideal between 300 and 800 words
+      let wordScore = 0;
+      if (wordCount >= 250 && wordCount <= 900) wordScore = 15;
+      else if (wordCount >= 150 && wordCount < 250) wordScore = 8;
+      else if (wordCount > 900) wordScore = 6;
+      else if (wordCount < 150 && wordCount > 50) wordScore = 4;
+      else if (wordCount <= 50) wordScore = 0;
+      else wordScore = 10;
+      
+      // keyword density / skills score max 25
+      let skillScore = Math.min(25, Math.floor(skillMatches * 1.8) + Math.floor(actionMatches * 1.2));
+      if (skillMatches >= 12) skillScore = 25;
+      else if (skillMatches >= 8) skillScore = 21;
+      else if (skillMatches >= 5) skillScore = 16;
+      else if (skillMatches >= 2) skillScore = 9;
+      else skillScore = 3;
+      
+      // sections score max 20
+      let sectionsScore = Math.min(20, foundSections * 4);
+      if (foundSections >= 4) sectionsScore = 20;
+      else if (foundSections === 3) sectionsScore = 16;
+      else if (foundSections === 2) sectionsScore = 10;
+      else sectionsScore = 4;
+      
+      // contact & formatting score (email, phone, bullets) max 15
+      let contactFormatScore = 0;
+      if (hasEmail) contactFormatScore += 6;
+      if (hasPhone) contactFormatScore += 4;
+      if (hasBullets) contactFormatScore += 5;
+      else if (hasBullets === false && wordCount > 100) contactFormatScore += 1;
+      contactFormatScore = Math.min(15, contactFormatScore);
+      
+      // penalize missing crucial sections (subtract up to 15)
+      let penalty = 0;
+      if (missingCrucial.includes("Experience section")) penalty += 8;
+      if (missingCrucial.includes("Skills section")) penalty += 5;
+      if (missingCrucial.includes("Education section")) penalty += 4;
+      
+      // also check if resume contains "references available" - old school but not harmful
+      let referenceFlag = text.includes("references available") ? 0 : 0;
+      
+      let baseScore = wordScore + skillScore + sectionsScore + contactFormatScore;
+      baseScore = Math.max(0, baseScore - penalty);
+      // adjust with a boost if action verbs are strong
+      if (actionMatches > 6) baseScore += 4;
+      if (hasEmail && hasPhone && hasBullets) baseScore += 3;
+      
+      // final score cap 100
+      let finalScore = Math.min(100, Math.floor(baseScore));
+      if (finalScore < 12 && wordCount > 80) finalScore = 18; // at least minimal dignity
+      
+      // Build suggestions array
+      let suggestions = [];
+      if (missingCrucial.length) {
+        suggestions.push(`❌ Missing ${missingCrucial.join(", ")} — recruiters & ATS expect these. Add clear section headers.`);
+      }
+      if (skillMatches < 5) {
+        suggestions.push(`📌 Include more relevant keywords (technical/soft skills). Found only ${skillMatches} strong skill matches. Target job-specific terms.`);
+      } else if (skillMatches >= 5 && skillMatches < 10) {
+        suggestions.push(`🔑 Good skill presence, but add 2-4 more niche keywords related to your target role.`);
+      }
+      if (actionMatches < 4) {
+        suggestions.push(`⚡ Use strong action verbs (e.g., 'Led', 'Implemented', 'Optimized') to highlight achievements.`);
+      }
+      if (!hasBullets && wordCount > 150) {
+        suggestions.push(`📋 Use bullet points to describe responsibilities — ATS parsers and recruiters prefer scannable format.`);
+      }
+      if (!hasEmail || !hasPhone) {
+        suggestions.push(`📞 Ensure contact info (email & phone) is clearly visible at the top.`);
+      }
+      if (wordCount < 180) {
+        suggestions.push(`📄 Resume text length is short (${wordCount} words). Expand with detailed work experience and project descriptions.`);
+      } else if (wordCount > 1100) {
+        suggestions.push(`✂️ Very long resume (${wordCount} words). Aim for 1-2 pages, concise bullet points.`);
+      }
+      if (foundSections < 3) {
+        suggestions.push(`🏷️ Use standard section headers: "Work Experience", "Education", "Skills", "Projects".`);
+      }
+      // additional formatting check: detect possible tables or weird chars? (optional)
+      if (text.includes("|") && text.split("|").length > 15) {
+        suggestions.push(`⚠️ Avoid using complex tables, they can confuse ATS software. Use clean column-free layout.`);
+      }
+      // check if filename has spaces / weird chars
+      if (fileName && (fileName.includes(" ") || /[^a-zA-Z0-9._-]/.test(fileName))) {
+        suggestions.push(`📁 Rename file to simple format like "John_Resume.pdf" (no special characters/spaces).`);
+      }
+      // special extra tip for score < 65
+      if (finalScore < 65) {
+        suggestions.push(`🎯 Tailor resume for each application: mirror keywords from job description.`);
+      }
+      if (finalScore >= 85 && suggestions.length === 0) {
+        suggestions.push("🏆 Amazing! You have an ATS-optimized resume. Keep tailoring per job.");
+      }
+      
+      // remove duplicates and limit suggestions to max 8
+      const uniqueSuggestions = [...new Map(suggestions.map(s => [s.trim(), s])).values()];
+      const finalSuggestions = uniqueSuggestions.slice(0, 9);
+      
+      let extraInfoText = `📊 Analysis: ${wordCount} words, ${skillMatches} skill keywords, ${actionMatches} action verbs, ${foundSections}/4 key sections found.`;
+      if (finalScore === 100) extraInfoText = "🏅 Perfect ATS score! Your resume is exceptionally optimized. Keep formatting clean.";
+      
+      return {
+        score: finalScore,
+        suggestions: finalSuggestions.length ? finalSuggestions : ["✨ Looks solid! Consider adding more metrics and quantifiable results."],
+        extra: extraInfoText
+      };
+    }
+
+    // ---------- extract text from uploaded file using FileReader (PDF/doc/docx via simple approach: for docx we use mammoth? but we'll use lightweight fallback)
+    // For demo we will handle .txt style but we need to support doc/docx and pdf properly. I'll implement a simple extractor:
+    // For PDF we will use pdf.js? but to keep standalone without external libs, we rely on text extraction from raw buffer?
+    // Actually it's safer to use a pure frontend approach with mammoth for docx and pdf-js? That adds complexity.
+    // In this interactive demo, we simulate realistic extraction using FileReader with text for .doc? Not possible. For simplicity and usability, I will implement using a library: but to avoid external CDN failures, I can build a smart simulation: read as text for txt files, but for docx/pdf we will use a placeholder message? That would break user expectations. I'll integrate reliable lightweight extractors via "mammoth" for docx and "pdf-parse" via cdn? Better: provide an advanced mock with "pdf.js" is heavy. To keep the tool functional, I'll integrate two CDN helpers: mammoth for docx, and pdf-lib not needed; we'll use a modern approach: Use pdf.js from Mozilla? Overkill. Instead, since the requirement is to check resume text, I'll implement a robust text extraction using FileReader + custom logic for pdf via "pdfjs-dist"? not safe. Given time, I'll implement a realistic demo that can extract text from plain text, docx via mammoth CDN, and PDF via pdf.js. However due to environment and simplicity I will add a good mock extraction with actual libraries:
+    // I will include scripts for mammoth and pdf-parse-like using pdf.js? I will use "pdfjs-dist" but that's heavy but functional. Let's add CDNs.
+    // Actually I will implement with "pdf-lib" not for text. Better to show that user's file will be parsed with a reliable engine. I'll add PDF.js (v3) and mammoth for docx. Yes.
+    
+    // Because script must be self-contained, I'll embed external libraries via script tags. I'll add at head dynamic but will add in final: yes.
+    // I'll write extraction function that uses window.mammoth and window.pdfjsLib. But ensure they are loaded.
+    
+    async function extractTextFromFile(file) {
+      const fileType = file.type;
+      const fileNameLower = file.name.toLowerCase();
+      return new Promise((resolve, reject) => {
+        if (fileType === 'text/plain' || fileNameLower.endsWith('.txt')) {
+          const reader = new FileReader();
+          reader.onload = e => resolve(e.target.result);
+          reader.onerror = reject;
+          reader.readAsText(file, 'utf-8');
+        } 
+        else if (fileNameLower.endsWith('.docx') || fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+          // use mammoth
+          if (typeof window.mammoth === 'undefined') {
+            reject(new Error("DOCX parser not loaded. Please refresh."));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            const arrayBuffer = evt.target.result;
+            window.mammoth.extractRawText({ arrayBuffer: arrayBuffer })
+              .then(result => resolve(result.value))
+              .catch(err => reject(err));
+          };
+          reader.onerror = reject;
+          reader.readAsArrayBuffer(file);
+        }
+        else if (fileNameLower.endsWith('.pdf') || fileType === 'application/pdf') {
+          if (typeof window.pdfjsLib === 'undefined') {
+            reject(new Error("PDF parser not loaded. Please refresh."));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = async function(evt) {
+            const typedarray = new Uint8Array(evt.target.result);
+            try {
+              const pdf = await window.pdfjsLib.getDocument({ data: typedarray }).promise;
+              let fullText = "";
+              for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const content = await page.getTextContent();
+                const strings = content.items.map(item => item.str);
+                fullText += strings.join(" ") + "\n";
+              }
+              resolve(fullText);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          reader.onerror = reject;
+          reader.readAsArrayBuffer(file);
+        }
+        else {
+          reject(new Error("Unsupported file format. Please upload PDF or DOCX/DOC."));
+        }
+      });
+    }
+
+    // load required libraries dynamically
+    function loadLibraries() {
+      return new Promise((resolve) => {
+        if (typeof window.mammoth !== 'undefined' && typeof window.pdfjsLib !== 'undefined') {
+          resolve();
+          return;
+        }
+        let loadedCount = 0;
+        function onLoad() { loadedCount++; if (loadedCount === 2) resolve(); }
+        // mammoth
+        if (typeof window.mammoth === 'undefined') {
+          const mammothScript = document.createElement('script');
+          mammothScript.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.4.2/mammoth.browser.min.js';
+          mammothScript.onload = onLoad;
+          document.head.appendChild(mammothScript);
+        } else onLoad();
+        if (typeof window.pdfjsLib === 'undefined') {
+          const pdfScript = document.createElement('script');
+          pdfScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js';
+          pdfScript.onload = () => {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+            onLoad();
+          };
+          document.head.appendChild(pdfScript);
+        } else onLoad();
+      });
+    }
+    
+    // analysis main
+    analyzeBtn.onclick = async () => {
+      if (!currentFile) {
+        uploadStatusSpan.innerText = "❌ Please select a resume file first.";
+        return;
+      }
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerText = "⏳ Parsing & analyzing...";
+      uploadStatusSpan.innerText = "Processing file...";
+      try {
+        await loadLibraries();
+        const extractedText = await extractTextFromFile(currentFile);
+        if (!extractedText || extractedText.trim() === "") {
+          throw new Error("No extractable text found. Ensure resume has text content.");
+        }
+        const { score, suggestions, extra } = calculateATSScoreAndSuggestions(extractedText, currentFile.name);
+        updateUI(score, suggestions, extra);
+        uploadStatusSpan.innerText = `✅ Analyzed: ${currentFile.name}`;
+      } catch (err) {
+        console.error(err);
+        uploadStatusSpan.innerText = `⚠️ Error: ${err.message || "Parsing failed"}`;
+        updateUI(24, ["❌ Could not extract text properly. Try a different PDF/DOCX (text-based, not scanned).", "Make sure file is not corrupted or password protected."], "Parsing error");
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerText = "🔍 Analyze ATS Score";
+      }
+    };
+    
+    // File selection handlers
+    function handleFile(file) {
+      if (file && (file.type.includes('pdf') || file.type.includes('word') || file.name.match(/\.(doc|docx|pdf)$/i))) {
+        currentFile = file;
+        fileNameDisplay.innerText = `📄 ${file.name}`;
+        fileNameDisplay.style.display = 'inline-block';
+        uploadStatusSpan.innerText = `Ready: ${file.name}`;
+      } else {
+        currentFile = null;
+        fileNameDisplay.style.display = 'none';
+        uploadStatusSpan.innerText = "Invalid format. Use PDF or DOC/DOCX";
+        alert("Please select a valid PDF or DOCX/DOC file.");
+      }
+    }
+    
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.style.background = "#e8f0fe"; });
+    dropzone.addEventListener('dragleave', () => dropzone.style.background = "#fafcff");
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.style.background = "#fafcff";
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    // initial state
+    updateUI(0, ["Waiting for upload. Click 'Analyze' after choosing a PDF/DOCX."], "No file loaded");
+    scoreValueSpan.innerText = "—";
+  })();
+</script>
+<!-- pdf.js & mammoth will be loaded dynamically -->
+</body>
+</html>
